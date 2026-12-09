@@ -1,6 +1,7 @@
 import type { Job } from "./jobs";
 import type { Profile } from "./profile";
 import type { Settings } from "./settings";
+import { salaryBand } from "./filters";
 
 export type FitReason = { label: string; met: boolean };
 export type Fit = { score: number; reasons: FitReason[]; needsResume: boolean };
@@ -17,7 +18,7 @@ function words(text: string) {
 /**
  * A quick, local fit score (0-100) from your profile and search settings.
  * No AI and nothing leaves your machine. Weights:
- *   role match 35 · skills match 40 · remote 15 · salary listed 10
+ *   role match 35 · skills match 40 · remote 15 · pays your minimum 10 (5 when no salary is listed)
  */
 export function scoreFit(job: Job, profile: Profile, settings: Settings): Fit {
   const reasons: FitReason[] = [];
@@ -48,9 +49,13 @@ export function scoreFit(job: Job, profile: Profile, settings: Settings): Fit {
   if (job.remote) score += 15;
   reasons.push({ label: job.remote ? "Remote" : "Not remote", met: job.remote });
 
-  const hasSalary = Boolean(job.salary_min || job.salary_max);
-  if (hasSalary) score += 10;
-  reasons.push({ label: hasSalary ? "Salary is listed" : "No salary listed", met: hasSalary });
+  const band = salaryBand(job, settings.minSalary);
+  const floor = settings.minSalary ? `$${Math.round(settings.minSalary / 1000)}k` : null;
+  score += band === "meets" ? 10 : band === "unlisted" ? 5 : 0;
+  reasons.push({
+    label: band === "unlisted" ? "No salary listed" : band === "below" ? `Pays under your ${floor} minimum` : floor ? `Pays ${floor} or more` : "Salary is listed",
+    met: band === "meets",
+  });
 
   return { score: Math.min(100, score), reasons, needsResume };
 }

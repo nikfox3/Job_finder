@@ -27,11 +27,11 @@ npm start
 | Page | What it does |
 | --- | --- |
 | Overview | Stats and a getting-started checklist |
-| Jobs | Remote design jobs from several boards, with search, filters, a fit score and "account required" tags. Add LinkedIn, Indeed or any other job by pasting its link |
+| Jobs | Remote design jobs from several boards, with search, filters, a fit score and "account required" tags. Hides jobs under your minimum salary, hybrid or onsite roles, and titles you skip; jobs that don't list pay get their own section. Add LinkedIn, Indeed or any other job by pasting its link |
 | Apply kit | Opens from any job. Your details and saved answers ready to copy, plus a cover letter and resume for that job you can edit and save as a PDF |
 | Applications | Kanban board: Saved, Applying, Applied, Interview, Offer, Closed |
-| Profile | Your details, resume and answer bank (work authorization, salary, start date and so on), reused in every apply kit |
-| Settings | Auto-submit toggle (off by default), search keywords, remote only, hide account-required jobs, job sources, company watchlist, optional Anthropic API key |
+| Profile | Your details, master resume (upload a PDF or Word file, or paste text) and answer bank (work authorization, salary, start date and so on), reused in every apply kit |
+| Settings | Auto-submit toggle (off by default), search keywords, fully remote only, minimum salary ($90k by default), titles to skip, hide account-required jobs, job sources, company watchlist, optional Anthropic API key |
 
 ## Roadmap
 
@@ -71,6 +71,10 @@ The **Agencies** tab lists creative staffing agencies (Aquent, Creative Circle, 
 Postings that come down from a watched company's careers page are marked closed and hidden. Each refresh also re-opens a few week-old postings (at most once a day each, jobs on your board first) and marks them closed if the page is gone or says the role is filled. Closed jobs on your board stay visible with a "Posting closed" tag. Postings over a month old are tagged, since they're often already filled or ghost jobs.
 
 LinkedIn, Indeed, Wellfound and Dribbble don't offer public feeds, so use **Add from link** on the Jobs page. If the site won't share the details, you can fill in the title and company yourself.
+
+### Salary
+
+Pay comes from each source's salary field, from Greenhouse pay ranges for design roles at watched companies, or from a range written in the posting ("$120,000 – $150,000", "$55-70/hr"). Hourly pay is counted over a full-time year when compared to your minimum.
 
 To preview the layout with made-up listings: start the app once, then run `npm run seed:sample` (and `npm run seed:sample -- --clear` to remove them).
 

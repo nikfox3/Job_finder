@@ -11,11 +11,13 @@ const selectClass =
 
 export function JobFilters({
   sources,
+  salaryDefault,
   hideAccountDefault,
   homeName,
   scopeDefault,
 }: {
   sources: string[];
+  salaryDefault: number;
   hideAccountDefault: boolean;
   homeName: string | null;
   scopeDefault: string;
@@ -55,11 +57,16 @@ export function JobFilters({
           </option>
         ))}
       </select>
-      <select className={selectClass} value={params.get("salary") ?? ""} onChange={(e) => set("salary", e.target.value)}>
-        <option value="">Any salary</option>
-        <option value="80000">$80k+</option>
-        <option value="120000">$120k+</option>
-        <option value="160000">$160k+</option>
+      <select className={selectClass} aria-label="Minimum salary" value={params.get("salary") ?? String(salaryDefault)} onChange={(e) => set("salary", e.target.value)}>
+        <option value="0">Any salary</option>
+        {[...new Set([80000, 90000, 100000, 120000, 160000, salaryDefault])]
+          .filter(Boolean)
+          .sort((a, b) => a - b)
+          .map((n) => (
+            <option key={n} value={n}>
+              ${Math.round(n / 1000)}k+
+            </option>
+          ))}
       </select>
       <select className={selectClass} value={params.get("posted") ?? ""} onChange={(e) => set("posted", e.target.value)}>
         <option value="">Any time</option>

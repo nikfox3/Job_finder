@@ -19,6 +19,10 @@ export type Settings = {
   /** Default location filter: only jobs that name your country, jobs you can take, or everything. */
   locationScope: LocationScope;
   keywords: string;
+  /** Lowest yearly pay worth applying for, in US dollars. 0 shows every salary. */
+  minSalary: number;
+  /** Comma-separated job titles to always hide, e.g. "graphic designer, intern". */
+  skipTitles: string;
   /** Your own rules for AI writing, e.g. tone or things to always mention. */
   writingGuide: string;
   sources: Record<string, boolean>;
@@ -34,6 +38,8 @@ export const DEFAULT_SETTINGS: Settings = {
   homeCountry: "",
   locationScope: "open",
   keywords: "product designer, ux designer, ui designer",
+  minSalary: 90000,
+  skipTitles: "graphic designer, intern, internship, design engineer, interior designer, instructional designer, industrial designer",
   writingGuide: "",
   sources: Object.fromEntries(SOURCES.map((s) => [s.id, s.defaultEnabled])),
   companies: [],

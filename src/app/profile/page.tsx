@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { getProfile } from "@/lib/profile";
+import { getProfile, getResumeFile } from "@/lib/profile";
+import { ResumeUpload } from "@/components/profile/resume-upload";
 import { updateProfile } from "@/app/actions/profile";
 import { listAnswers } from "@/lib/answers";
 import { AnswerBank } from "@/components/apply/answer-bank";
@@ -23,6 +24,8 @@ const FIELDS = [
 
 export default function ProfilePage() {
   const profile = getProfile();
+  const file = getResumeFile();
+  const uploaded = file ? new Date(file.uploaded_at.replace(" ", "T") + "Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : null;
   return (
     <>
       <PageHeader title="Profile" description="Saved once, reused to prefill every application." />
@@ -51,13 +54,16 @@ export default function ProfilePage() {
         <Card className="flex flex-col">
           <CardHeader>
             <CardTitle>Resume</CardTitle>
-            <CardDescription>Paste your resume as plain text. It is used to tailor cover letters and answers.</CardDescription>
+            <CardDescription>Your master resume. Every tailored resume, cover letter and answer starts from this text, so keep it complete and true.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-1 flex-col gap-4">
+            <ResumeUpload file={file && uploaded ? { name: file.name, uploaded } : null} />
             <textarea
+              // A new upload replaces the text, so remount the box to show it.
+              key={file?.uploaded_at ?? "pasted"}
               name="resume_text"
               defaultValue={profile.resume_text ?? ""}
-              placeholder="Paste your resume here..."
+              placeholder="Or paste your resume here as plain text..."
               className="min-h-72 flex-1 rounded-md border border-input bg-transparent p-3 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <Button type="submit" className="self-end">

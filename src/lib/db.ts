@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 // All data lives in a single local file. Nothing leaves your machine.
-const DATA_DIR = process.env.CAREER_OPS_DATA_DIR ?? path.join(process.cwd(), "data");
+export const DATA_DIR =process.env.CAREER_OPS_DATA_DIR ?? path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "career-ops.db");
 
 // Each entry runs once, in order. Append new migrations; never edit old ones.
@@ -111,6 +111,10 @@ const MIGRATIONS: string[] = [
   `
   ALTER TABLE jobs ADD COLUMN closed_at TEXT;
   ALTER TABLE jobs ADD COLUMN checked_at TEXT;
+  `,
+  `
+  ALTER TABLE profile ADD COLUMN resume_file_name TEXT;
+  ALTER TABLE profile ADD COLUMN resume_uploaded_at TEXT;
   `,
 ];
 
