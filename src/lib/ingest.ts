@@ -7,6 +7,7 @@ import { fetchCompany, type WatchedCompany } from "./sources/companies";
 import type { FetchContext, JobInput } from "./sources/types";
 import { isRelevant } from "./sources/util";
 import { CLOSED_PAGE } from "./freshness";
+import { salaryFromText } from "./filters";
 import { applyMethod } from "./apply-method";
 
 const USER_AGENT = "CareerOps/0.1 (personal job search dashboard, runs locally)";
@@ -77,6 +78,8 @@ export function saveJobs(source: string, jobs: JobInput[]) {
   db.transaction(() => {
     for (const j of jobs) {
       if (!exists.get(source, j.externalId)) added++;
+      // Many postings only state pay in the description.
+      const pay = j.salaryMin || j.salaryMax ? null : salaryFromText(j.description);
       insert.run({
         source,
         externalId: j.externalId,
@@ -84,9 +87,9 @@ export function saveJobs(source: string, jobs: JobInput[]) {
         company: j.company.trim(),
         location: j.location ?? null,
         remote: j.remote ? 1 : 0,
-        salaryMin: j.salaryMin ?? null,
-        salaryMax: j.salaryMax ?? null,
-        currency: j.currency ?? null,
+        salaryMin: pay ? pay.min : (j.salaryMin ?? null),
+        salaryMax: pay ? pay.max : (j.salaryMax ?? null),
+        currency: pay ? pay.currency : (j.currency ?? null),
         url: j.url,
         applyUrl: j.applyUrl ?? null,
         description: cleanDescription(j.description),

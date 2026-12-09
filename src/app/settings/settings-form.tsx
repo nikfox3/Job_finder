@@ -27,6 +27,7 @@ function Row({ id, title, description, children }: { id: string; title: string; 
 export function SettingsForm({ initial, sources }: { initial: Settings; sources: SourceInfo[] }) {
   const [settings, setSettings] = useState(initial);
   const [keywords, setKeywords] = useState(initial.keywords);
+  const [skipTitles, setSkipTitles] = useState(initial.skipTitles);
   const [pending, startTransition] = useTransition();
 
   function save(patch: Partial<Settings>) {
@@ -109,9 +110,38 @@ export function SettingsForm({ initial, sources }: { initial: Settings; sources:
               </select>
             </Row>
           )}
-          <Row id="remoteOnly" title="Remote only" description="Hide roles that need you in an office.">
+          <Row id="remoteOnly" title="Fully remote only" description="Hide roles that need you in an office, including hybrid ones and ones that ask you to live near an office.">
             <Switch id="remoteOnly" checked={settings.remoteOnly} onCheckedChange={(v) => save({ remoteOnly: v })} />
           </Row>
+          <Row
+            id="minSalary"
+            title="Minimum salary"
+            description="Hide jobs whose top of range pays less. Hourly pay is counted over a full-time year. Jobs that don't list pay get their own section."
+          >
+            <select
+              id="minSalary"
+              value={settings.minSalary}
+              onChange={(e) => save({ minSalary: Number(e.target.value) })}
+              className="h-9 w-52 rounded-md border border-input bg-card px-3 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <option value={0}>Any salary</option>
+              {[60000, 70000, 80000, 90000, 100000, 110000, 120000, 140000, 160000].map((n) => (
+                <option key={n} value={n}>
+                  ${Math.round(n / 1000)}k or more
+                </option>
+              ))}
+            </select>
+          </Row>
+          <div className="grid gap-2 py-4">
+            <Label htmlFor="skipTitles">Titles to skip</Label>
+            <div className="flex gap-2">
+              <Input id="skipTitles" value={skipTitles} onChange={(e) => setSkipTitles(e.target.value)} />
+              <Button variant="outline" disabled={pending || skipTitles === settings.skipTitles} onClick={() => save({ skipTitles })}>
+                Save
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">Comma separated. Jobs with these words in the title are hidden, unless they&apos;re already on your board.</p>
+          </div>
           <Row
             id="hideAccountRequired"
             title="Hide jobs that need an account"

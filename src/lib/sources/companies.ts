@@ -1,5 +1,5 @@
 import type { FetchContext, JobInput } from "./types";
-import { employmentLabel, isRemoteText, normalizeSeniority, seniorityFromTitle, toIso, decodeEntities } from "./util";
+import { employmentLabel, isRemoteText, isRelevant, normalizeSeniority, seniorityFromTitle, toIso, decodeEntities } from "./util";
 
 export type Ats = "greenhouse" | "lever" | "ashby" | "workable" | "smartrecruiters" | "recruitee" | "breezy";
 export type WatchedCompany = { ats: Ats; slug: string; name: string };
@@ -68,6 +68,40 @@ export function parseGreenhouse(data: unknown, company: WatchedCompany): JobInpu
     postedAt: toIso(j.first_published ?? j.updated_at),
     seniority: seniorityFromTitle(j.title),
   }));
+}
+
+type PayRange = { min_cents?: number; max_cents?: number; currency_type?: string };
+
+/** Picks the US dollar range from a Greenhouse job's pay ranges, or the first one. */
+export function parseGreenhousePay(data: unknown): { min: number | null; max: number | null; currency: string | null } | null {
+  const ranges = (data as { pay_input_ranges?: PayRange[] })?.pay_input_ranges ?? [];
+  const range = ranges.find((r) => r.currency_type === "USD") ?? ranges[0];
+  if (!range || (!range.min_cents && !range.max_cents)) return null;
+  return {
+    min: range.min_cents ? Math.round(range.min_cents / 100) : null,
+    max: range.max_cents ? Math.round(range.max_cents / 100) : null,
+    currency: range.currency_type ?? null,
+  };
+}
+
+// Pay ranges only come with each job's own page, so ask for the design roles only.
+const MAX_PAY_LOOKUPS = 20;
+
+async function addGreenhousePay(jobs: JobInput[], company: WatchedCompany, ctx: FetchContext) {
+  const slug = encodeURIComponent(company.slug);
+  const wanted = jobs.filter((j) => isRelevant(j.title, ctx.keywords)).slice(0, MAX_PAY_LOOKUPS);
+  await Promise.all(
+    wanted.map(async (job) => {
+      const id = job.externalId.slice(company.slug.length + 1);
+      try {
+        const pay = parseGreenhousePay(await ctx.fetchJson(`https://boards-api.greenhouse.io/v1/boards/${slug}/jobs/${encodeURIComponent(id)}?pay_transparency=true`));
+        if (pay) Object.assign(job, { salaryMin: pay.min, salaryMax: pay.max, currency: pay.currency });
+      } catch {
+        // No pay range is fine; the description may still state it.
+      }
+    }),
+  );
+  return jobs;
 }
 
 // --- Lever ------------------------------------------------------------------
@@ -335,8 +369,10 @@ export function parseBreezy(data: unknown, company: WatchedCompany): JobInput[] 
 export async function fetchCompany(company: WatchedCompany, ctx: FetchContext): Promise<JobInput[]> {
   const slug = encodeURIComponent(company.slug);
   switch (company.ats) {
-    case "greenhouse":
-      return parseGreenhouse(await ctx.fetchJson(`https://boards-api.greenhouse.io/v1/boards/${slug}/jobs?content=true`), company);
+    case "greenhouse": {
+      const jobs = parseGreenhouse(await ctx.fetchJson(`https://boards-api.greenhouse.io/v1/boards/${slug}/jobs?content=true`), company);
+      return addGreenhousePay(jobs, company, ctx);
+    }
     case "lever":
       return parseLever(await ctx.fetchJson(`https://api.lever.co/v0/postings/${slug}?mode=json`), company);
     case "ashby":

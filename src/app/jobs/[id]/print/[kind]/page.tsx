@@ -72,7 +72,8 @@ export default async function PrintPage({ params }: { params: Params }) {
             <div className="space-y-2">
               {parseResume(text, [profile.full_name, profile.email, profile.phone].filter(Boolean) as string[]).map((block, i, blocks) =>
                 block.type === "heading" ? (
-                  <h2 key={i} className="pt-4 text-xs font-semibold tracking-[0.12em] text-neutral-500 uppercase first:pt-0">
+                  // No letter-spacing: spaced-out letters land in the PDF as "S U M M A R Y", which ATS software can't match to a section.
+                  <h2 key={i} className="pt-4 text-sm font-semibold text-neutral-600 uppercase first:pt-0">
                     {block.lines[0]}
                   </h2>
                 ) : block.type === "bullets" ? (
